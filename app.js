@@ -23,12 +23,22 @@
     burger.addEventListener('click', function () {
       var open = hdr.classList.toggle('open');
       burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      burger.setAttribute('aria-label', open ? 'Menü schliessen' : 'Menü öffnen');
     });
     document.querySelectorAll('#nav a').forEach(function (a) {
       a.addEventListener('click', function () {
         hdr.classList.remove('open');
         burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Menü öffnen');
       });
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && hdr.classList.contains('open')) {
+        hdr.classList.remove('open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.setAttribute('aria-label', 'Menü öffnen');
+        burger.focus();
+      }
     });
   }
 
@@ -129,10 +139,10 @@
   };
 
   chips.forEach(function (chip) {
-    chip.setAttribute('aria-selected', 'false');
+    chip.setAttribute('aria-pressed', 'false');
     chip.addEventListener('click', function () {
-      chips.forEach(function (c) { c.setAttribute('aria-selected', 'false'); });
-      chip.setAttribute('aria-selected', 'true');
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+      chip.setAttribute('aria-pressed', 'true');
       var d = MAP[chip.dataset.key];
       if (!d) return;
       paBody.classList.add('swap');
