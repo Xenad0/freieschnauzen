@@ -8,7 +8,7 @@
 - Hosting-Anbieter, Serverstandort und Aufbewahrungsfristen für technische Zugriffsdaten in der Datenschutzerklärung ergänzen. Prüfen, ob Playfair Display weiter über Google Fonts geladen oder lokal bereitgestellt werden soll.
 - Aktuelle 5-Sterne-Zahl und Bewertungssumme nicht wieder einblenden, bevor beides mit dem echten Google-Profil abgeglichen ist. Keine eigenen Bewertungs-Sterne oder `aggregateRating`-Daten auszeichnen.
 - Vor dem Umzug alte Inhalte, wichtige Suchbegriffe und sämtliche öffentlichen URLs sichern. Die Blogartikel sind noch nicht in den statischen Auftritt migriert.
-- Für den Domainwechsel auf dem Hosting permanente 301-Weiterleitungen von allen geänderten URLs zu den jeweils passenden neuen Seiten einrichten. Die statischen Fallbacks im Repository sind kein Ersatz für serverseitige Redirects.
+- Die `.htaccess`-Weiterleitungen auf dem Hosting aktivieren und alle alten URLs auf HTTP 301 und das korrekte Ziel prüfen; bestehende Hosting-Regeln gegebenenfalls zusammenführen.
 - Menüs, Formulare sowie Telefon- und WhatsApp-Links auf einem realen Smartphone durchklicken. Sitemap einreichen und Search Console auf 404-Fehler sowie indexierte Zielseiten prüfen.
 
 ## Google-Unternehmensprofil

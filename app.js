@@ -42,6 +42,114 @@
     });
   }
 
+  /* ---------- Karussells ---------- */
+  document.querySelectorAll('[data-mobile-carousel]').forEach(function (carousel) {
+    var track = carousel.querySelector('.carousel-track');
+    var previous = carousel.querySelector('[data-carousel-prev]');
+    var next = carousel.querySelector('[data-carousel-next]');
+    var count = carousel.querySelector('.carousel-count');
+    var slides = track ? Array.prototype.slice.call(track.children) : [];
+    if (!track || !previous || !next || !count || !slides.length) return;
+
+    var mobile = window.matchMedia('(max-width: 620px)');
+    var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var itemLabel = carousel.getAttribute('data-item-label') || 'Element';
+    var hasAutoplay = carousel.hasAttribute('data-autoplay');
+    var autoplayEnabled = hasAutoplay && !prefersReducedMotion;
+    var scrollTimer;
+
+    if (hasAutoplay) {
+      carousel.classList.add('has-desktop-controls');
+    }
+
+    function visibleCount() {
+      if (mobile.matches) return 1;
+      if (hasAutoplay) {
+        var firstSlide = slides[0];
+        var slideWidth = firstSlide.getBoundingClientRect().width;
+        var gap = parseFloat(window.getComputedStyle(track).columnGap) || 0;
+        return Math.max(1, Math.floor((track.clientWidth + gap) / (slideWidth + gap)));
+      }
+      return slides.length;
+    }
+
+    function maximumIndex() {
+      return Math.max(0, slides.length - visibleCount());
+    }
+
+    function currentIndex() {
+      var trackLeft = track.getBoundingClientRect().left;
+      var nearestIndex = 0;
+      var nearestDistance = Infinity;
+      slides.forEach(function (slide, index) {
+        var distance = Math.abs(slide.getBoundingClientRect().left - trackLeft);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = index;
+        }
+      });
+      return nearestIndex;
+    }
+
+    function updateControls() {
+      var index = currentIndex();
+      var lastIndex = maximumIndex();
+      previous.disabled = index === 0;
+      next.disabled = index >= lastIndex;
+      count.textContent = itemLabel + ' ' + (index + 1) + ' von ' + slides.length;
+    }
+
+    function showSlide(index) {
+      var target = slides[index];
+      if (!target) return;
+      var left = target.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
+      track.scrollTo({ left: left, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+    }
+
+    function adjacentIndex(index, direction) {
+      return Math.max(0, Math.min(maximumIndex(), index + direction));
+    }
+
+    previous.addEventListener('click', function () {
+      showSlide(adjacentIndex(currentIndex(), -1));
+    });
+    next.addEventListener('click', function () {
+      showSlide(adjacentIndex(currentIndex(), 1));
+    });
+    track.addEventListener('keydown', function (event) {
+      if (event.target !== track) return;
+      if (event.key === 'ArrowLeft' && currentIndex() > 0) {
+        event.preventDefault();
+        showSlide(adjacentIndex(currentIndex(), -1));
+      } else if (event.key === 'ArrowRight' && currentIndex() < maximumIndex()) {
+        event.preventDefault();
+        showSlide(adjacentIndex(currentIndex(), 1));
+      }
+    });
+    track.addEventListener('scroll', function () {
+      window.clearTimeout(scrollTimer);
+      scrollTimer = window.setTimeout(updateControls, 100);
+    }, { passive: true });
+
+    if (hasAutoplay) {
+      window.setInterval(function () {
+        if (!autoplayEnabled || document.hidden || carousel.matches(':hover') || carousel.contains(document.activeElement)) return;
+        var index = currentIndex();
+        showSlide(index >= maximumIndex() ? 0 : index + 1);
+      }, 6000);
+    }
+
+    function syncKeyboardAccess() {
+      if (mobile.matches || hasAutoplay) track.setAttribute('tabindex', '0');
+      else track.removeAttribute('tabindex');
+      updateControls();
+    }
+
+    carousel.classList.add('is-enhanced');
+    syncKeyboardAccess();
+    window.addEventListener('resize', syncKeyboardAccess, { passive: true });
+  });
+
   /* ---------- Scroll-Reveals ---------- */
   var rvs = document.querySelectorAll('.rv');
   if ('IntersectionObserver' in window) {
