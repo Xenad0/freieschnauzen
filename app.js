@@ -42,6 +42,80 @@
     });
   }
 
+  /* ---------- Gut zu wissen: Kategorien und exklusive Aufklappbereiche ---------- */
+  var faqTabs = Array.prototype.slice.call(document.querySelectorAll('[data-faq-tab]'));
+  function activateFaqTab(tab, moveFocus) {
+    faqTabs.forEach(function (item) {
+      var selected = item === tab;
+      item.setAttribute('aria-selected', selected ? 'true' : 'false');
+      item.setAttribute('tabindex', selected ? '0' : '-1');
+      item.classList.toggle('is-active', selected);
+      document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+    });
+    if (moveFocus) tab.focus();
+  }
+  faqTabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () {
+      activateFaqTab(tab, false);
+    });
+    tab.addEventListener('keydown', function (event) {
+      var nextIndex;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % faqTabs.length;
+      else if (event.key === 'ArrowLeft') nextIndex = (index + faqTabs.length - 1) % faqTabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = faqTabs.length - 1;
+      else return;
+      event.preventDefault();
+      activateFaqTab(faqTabs[nextIndex], true);
+    });
+  });
+
+  document.querySelectorAll('#faq .acc details').forEach(function (item) {
+    item.addEventListener('toggle', function () {
+      if (!item.open) return;
+      document.querySelectorAll('#faq .acc details[open]').forEach(function (otherItem) {
+        if (otherItem !== item) otherItem.open = false;
+      });
+    });
+  });
+
+  /* ---------- Dynamische Schülergalerie ---------- */
+  var galleryRows = Array.prototype.slice.call(document.querySelectorAll('[data-gallery-row]'));
+  if (galleryRows.length) {
+    fetch('assets/img/schuelergalerie/bilder.json')
+      .then(function (response) {
+        if (!response.ok) throw new Error('Bilderliste nicht gefunden');
+        return response.json();
+      })
+      .then(function (filenames) {
+        if (!Array.isArray(filenames)) return;
+        var images = filenames.filter(function (filename) {
+          return typeof filename === 'string' && /^[a-zA-Z0-9._-]+$/.test(filename) && /\.(jpg|jpeg|png|gif|webp)$/i.test(filename);
+        });
+        var midpoint = Math.ceil(images.length / 2);
+        var rows = [images.slice(0, midpoint), images.slice(midpoint)];
+
+        galleryRows.forEach(function (row, index) {
+          var fragment = document.createDocumentFragment();
+          for (var repeat = 0; repeat < 2; repeat++) {
+            (rows[index] || []).forEach(function (filename) {
+              var figure = document.createElement('figure');
+              var image = document.createElement('img');
+              image.src = 'assets/img/schuelergalerie/' + filename;
+              image.alt = '';
+              image.loading = 'lazy';
+              figure.appendChild(image);
+              fragment.appendChild(figure);
+            });
+          }
+          row.replaceChildren(fragment);
+        });
+      })
+      .catch(function (error) {
+        console.error('Die Schülergalerie konnte nicht geladen werden.', error);
+      });
+  }
+
   /* ---------- Karussells ---------- */
   document.querySelectorAll('[data-mobile-carousel]').forEach(function (carousel) {
     var track = carousel.querySelector('.carousel-track');
