@@ -10,7 +10,8 @@ Vor dem Domainwechsel die vorhandenen Pfade vergleichen. Die bestehenden Blogart
 | `/verhaltenstraining/` | `/hundetraining/verhaltenstraining/` |
 | `/welpenbegleitung/` | `/hundetraining/welpenbegleitung/` |
 | `/nase-trick/` | `/hundetraining/nase-trick/` |
-| `/lernspaziergang/` | `/hundetraining/lernspaziergang/` |
+| `/lernspaziergang/` | `/#angebot` |
+| `/hundetraining/lernspaziergang/` | `/#angebot` |
 | `/beratung-rund-um-hund/` | `/coaching/beratung-rund-um-hund/` |
 | `/beratung-rund-um-hund/beratung-rund-um-hund/` | `/coaching/beratung-rund-um-hund/` |
 | `/coaching-f%C3%BCr-hundehalter-innen/` | `/coaching/coaching-f%C3%BCr-hundehalter-innen/` |

@@ -5,11 +5,11 @@
 - Alle Fakten zu Qualifikationen, Erfahrung, Trainingsgebiet, Preisen, Zusatzleistungen, Erreichbarkeit und Zahlungsmitteln mit Mona abgleichen.
 - Bestätigen, ob die Adresse Bottigenstrasse 391 öffentlich erscheinen soll. Falls an der Geschäftsadresse keine Kundschaft empfangen wird, im Google-Unternehmensprofil die Adresse ausblenden und das tatsächliche Einzugsgebiet eintragen.
 - Coaching-Ausbildung mit aktuellem Namen und Ausbildungsstand ergänzen. Sitzungsdauer und mögliche Anzahl der Gespräche nur nennen, wenn Mona diese bestätigt. Coaching klar von Hundetraining, Beratung und Psychotherapie abgrenzen.
-- Hosting-Anbieter, Serverstandort und Aufbewahrungsfristen für technische Zugriffsdaten in der Datenschutzerklärung ergänzen. Prüfen, ob Playfair Display weiter über Google Fonts geladen oder lokal bereitgestellt werden soll.
+- Die Aufbewahrungsdauer der technischen Zugriffsdaten mit Hoststar klären und in der Datenschutzerklärung ergänzen. Hosting-Anbieter und Serverstandort Schweiz sind bereits hinterlegt. Prüfen, ob Playfair Display weiter über Google Fonts geladen oder lokal bereitgestellt werden soll.
 - Aktuelle 5-Sterne-Zahl und Bewertungssumme nicht wieder einblenden, bevor beides mit dem echten Google-Profil abgeglichen ist. Keine eigenen Bewertungs-Sterne oder `aggregateRating`-Daten auszeichnen.
 - Vor dem Umzug alte Inhalte, wichtige Suchbegriffe und sämtliche öffentlichen URLs sichern. Die Blogartikel sind noch nicht in den statischen Auftritt migriert.
 - Die `.htaccess`-Weiterleitungen auf dem Hosting aktivieren und alle alten URLs auf HTTP 301 und das korrekte Ziel prüfen; bestehende Hosting-Regeln gegebenenfalls zusammenführen.
-- Menüs, Formulare sowie Telefon- und WhatsApp-Links auf einem realen Smartphone durchklicken. Sitemap einreichen und Search Console auf 404-Fehler sowie indexierte Zielseiten prüfen.
+- Menüs, Kontaktformular samt Angebotsvorauswahl und manueller Änderung sowie Telefon- und WhatsApp-Links auf einem realen Smartphone durchklicken. Sitemap einreichen und Search Console auf 404-Fehler sowie indexierte Zielseiten prüfen.
 
 ## Google-Unternehmensprofil
 

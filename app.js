@@ -2,6 +2,47 @@
 (function () {
   'use strict';
 
+  var topicSelect = document.getElementById('f-topic');
+  if (topicSelect) {
+    var requestedTopic = new URLSearchParams(window.location.search).get('angebot');
+    if (requestedTopic) {
+      var matchingOption = Array.prototype.find.call(topicSelect.options, function (option) {
+        return option.getAttribute('data-angebot') === requestedTopic;
+      });
+      if (matchingOption) topicSelect.value = matchingOption.value;
+      else console.warn('Unbekanntes Angebot für das Kontaktformular:', requestedTopic);
+    }
+  }
+
+  var timelineViewport = document.getElementById('werdegang');
+  if (timelineViewport) {
+    var timelineEducation = timelineViewport.closest('.profile-education');
+    var timelineUp = document.querySelector('[data-timeline-up]');
+    var timelineDown = document.querySelector('[data-timeline-down]');
+    if (timelineEducation && timelineUp && timelineDown) {
+      function updateTimelineControls() {
+        var atStart = timelineViewport.scrollTop <= 0;
+        var atEnd = timelineViewport.scrollTop + timelineViewport.clientHeight >= timelineViewport.scrollHeight - 1;
+        if ((atStart && document.activeElement === timelineUp) || (atEnd && document.activeElement === timelineDown)) {
+          timelineViewport.focus({ preventScroll: true });
+        }
+        timelineUp.hidden = atStart;
+        timelineDown.hidden = atEnd;
+      }
+      function scrollTimeline(direction) {
+        timelineViewport.scrollBy(0, direction * timelineViewport.clientHeight * .8);
+      }
+      timelineUp.addEventListener('click', function () { scrollTimeline(-1); });
+      timelineDown.addEventListener('click', function () { scrollTimeline(1); });
+      timelineViewport.addEventListener('scroll', updateTimelineControls, { passive: true });
+      window.addEventListener('resize', updateTimelineControls);
+      timelineUp.parentElement.hidden = false;
+      timelineDown.parentElement.hidden = false;
+      timelineEducation.classList.add('is-enhanced');
+      updateTimelineControls();
+    }
+  }
+
   /* ---------- Jahr ---------- */
   var yr = document.getElementById('yr');
   if (yr) yr.textContent = new Date().getFullYear();
@@ -257,9 +298,9 @@
       cta: 'Rückruf-Training anfragen'
     },
     begegnung: {
-      label: 'Empfehlung · Verhaltenstraining + Lernspaziergang',
+      label: 'Empfehlung · Verhaltenstraining',
       title: 'Reaktivität an der Leine gezielt abbauen',
-      text: 'Zuerst Einzellektionen, damit dein Hund überhaupt ansprechbar bleibt. Danach übst du das Gelernte im Lernspaziergang mit 2–4 Teams unter professioneller Anleitung.',
+      text: 'Im Einzeltraining arbeiten wir in passenden Schritten an entspannten Begegnungen und üben Strategien für euren Alltag.',
       cta: 'Termin für Begegnungen'
     },
     allein: {
@@ -306,8 +347,6 @@
   var paTitle = document.getElementById('paTitle');
   var paText = document.getElementById('paText');
   var paCta = document.getElementById('paCta');
-  var topicSelect = document.getElementById('f-topic');
-
   var TOPIC_FOR = {
     leine: 'Alltag & Grundausbildung',
     ruf: 'Alltag & Grundausbildung',
@@ -317,7 +356,7 @@
     welpe: 'Welpenbegleitung',
     tierschutz: 'Alltag & Grundausbildung',
     jagd: 'Alltag & Grundausbildung',
-    wahl: 'Beratung rund um Hund'
+    wahl: 'Beratung rund um den Hund'
   };
 
   chips.forEach(function (chip) {

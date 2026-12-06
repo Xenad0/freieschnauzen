@@ -4,7 +4,7 @@ RewriteRule ^hundetraining-ausbildung(?:/hundetraining-ausbildung)?(?:/index\.ht
 RewriteRule ^verhaltenstraining(?:/index\.html|/)?$ /hundetraining/verhaltenstraining/ [R=301,L,NE]
 RewriteRule ^welpenbegleitung(?:/index\.html|/)?$ /hundetraining/welpenbegleitung/ [R=301,L,NE]
 RewriteRule ^nase-trick(?:/index\.html|/)?$ /hundetraining/nase-trick/ [R=301,L,NE]
-RewriteRule ^lernspaziergang(?:/index\.html|/)?$ /hundetraining/lernspaziergang/ [R=301,L,NE]
+RewriteRule ^(?:lernspaziergang|hundetraining/lernspaziergang)(?:/index\.html|/)?$ /#angebot [R=301,L,NE]
 RewriteRule ^beratung-rund-um-hund(?:/beratung-rund-um-hund)?(?:/index\.html|/)?$ /coaching/beratung-rund-um-hund/ [R=301,L,NE]
 RewriteRule ^coaching-f\xC3\xBCr-hundehalter-innen(?:/index\.html|/)?$ /coaching/coaching-f%C3%BCr-hundehalter-innen/ [R=301,L,NE]
 RewriteRule ^about(?:/index\.html|/)?$ /impressum.html [R=301,L,NE]
