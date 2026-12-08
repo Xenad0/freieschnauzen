@@ -130,8 +130,13 @@ em.pivot, .pivot { color: var(--green); font-style: italic; }
 .profile-timeline-controls svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .profile-dogs-intro { max-width: none; }
 .profile-dogs { display: grid; gap: clamp(2rem, 4vw, 3rem); margin-top: 2.5rem; }
-.profile-dog { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
-.profile-dog h3 { margin-bottom: 1rem; }
+.profile-dog {
+  display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); grid-template-rows: auto 1fr;
+  grid-template-areas: "image title" "image copy"; column-gap: clamp(1.5rem, 4vw, 3rem); align-items: start;
+}
+.profile-dog h3 { grid-area: title; margin-bottom: 1rem; }
+.profile-dog-image { grid-area: image; }
+.profile-dog .page-copy { grid-area: copy; }
 .profile-dog-image img { width: 100%; height: auto; border-radius: var(--r); }
 .training-image, .training-images { margin: 1.25rem 0; }
 .training-images { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
@@ -409,6 +414,7 @@ em.pivot, .pivot { color: var(--green); font-style: italic; }
 .acc .article-body h4 { margin: 1.4rem 0 .5rem; color: var(--forest); font-family: var(--sans); font-size: 1rem; line-height: 1.4; }
 .acc .article-body ul { margin: .2rem 0 1rem; padding-left: 1.25rem; color: var(--ink-60); }
 .acc .article-body li + li { margin-top: .35rem; }
+#faq-panel-knowledge .acc details { scroll-margin-top: 96px; }
 @keyframes slidedown { from { opacity: 0; transform: translateY(-6px); } }
 .faq-aside { border-radius: var(--r); overflow: hidden; box-shadow: var(--shadow-lg); position: sticky; top: 110px; }
 .faq-aside img { display: block; width: 100%; height: auto; max-height: none; object-fit: contain; }
@@ -536,8 +542,8 @@ em.pivot, .pivot { color: var(--green); font-style: italic; }
   .pain-answer { grid-template-columns: 1fr; }
 }
 @media (max-width: 620px) {
-  .profile-dog { grid-template-columns: minmax(0, 1fr); }
-  .profile-dog-image { max-width: 240px; }
+  .profile-dog { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "title" "image" "copy"; }
+  .profile-dog-image { max-width: 240px; margin-bottom: 1.5rem; }
   .cards, .cards.support-cards, .revs { grid-template-columns: 1fr; }
   .trust-item { padding: 1rem .8rem; }
   .trust-item .k { font-size: 1.2rem; }
@@ -557,6 +563,12 @@ em.pivot, .pivot { color: var(--green); font-style: italic; }
     #angebot .mobile-carousel .card:hover .card-img img { transform: none; }
   }
   #angebot #training-offers { margin-top: 1.4rem; }
+  #training-offers .card-body { padding: 1.15rem 1.4rem 1.1rem; }
+  #training-offers .card-body h3 { margin-bottom: .4rem; }
+  #training-offers .card-body p { margin-bottom: .6rem; line-height: 1.55; }
+  #training-offers .card ul { margin-bottom: .6rem; line-height: 1.5; }
+  #training-offers .card ul li { margin-bottom: .2rem; }
+  #training-offers .card-foot { padding-top: .7rem; }
   .mobile-carousel.is-enhanced .carousel-controls {
     display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .5rem;
   }

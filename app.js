@@ -114,9 +114,21 @@
   document.querySelectorAll('#faq .acc details').forEach(function (item) {
     item.addEventListener('toggle', function () {
       if (!item.open) return;
+      var switchedFromOpenItem = false;
       document.querySelectorAll('#faq .acc details[open]').forEach(function (otherItem) {
-        if (otherItem !== item) otherItem.open = false;
+        if (otherItem !== item) {
+          switchedFromOpenItem = true;
+          otherItem.open = false;
+        }
       });
+      if (switchedFromOpenItem && item.closest('#faq-panel-knowledge') && window.matchMedia('(max-width: 900px)').matches) {
+        window.requestAnimationFrame(function () {
+          item.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block: 'start'
+          });
+        });
+      }
     });
   });
 
