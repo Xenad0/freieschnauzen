@@ -132,6 +132,22 @@
     });
   });
 
+  // Direktlinks wie /#wissen-markersignal oder /#faq-tab-knowledge: passenden Reiter und Artikel öffnen
+  function openFaqTarget() {
+    var target = document.getElementById(window.location.hash.slice(1));
+    if (!target || !target.closest('#faq')) return;
+    var panel = target.closest('.faq-panel');
+    var tab = panel ? document.getElementById(panel.getAttribute('aria-labelledby')) : target.closest('[data-faq-tab]');
+    if (!tab) return;
+    activateFaqTab(tab, false);
+    // Einblend-Animation überspringen: Sie verschiebt den Bereich und würde das Sprungziel verfälschen.
+    var reveal = tab.closest('.rv');
+    if (reveal) reveal.classList.add('in', 'rv-instant');
+    if (target.tagName === 'DETAILS') target.open = true;
+    target.scrollIntoView({ behavior: 'instant' });
+  }
+  window.addEventListener('hashchange', openFaqTarget);
+
   /* ---------- Dynamische Schülergalerie ---------- */
   var galleryRows = Array.prototype.slice.call(document.querySelectorAll('[data-gallery-row]'));
   if (galleryRows.length) {
@@ -396,37 +412,157 @@
     });
   });
 
-  /* ---------- Kontaktformular → vorbereitete E-Mail ---------- */
+  /* ---------- Kontaktformular → Direktversand, sonst vorbereitete E-Mail ---------- */
   var form = document.getElementById('form');
   if (form) {
-    form.addEventListener('submit', function (ev) {
-      ev.preventDefault();
-      var elName = document.getElementById('f-name');
-      var elMail = document.getElementById('f-mail');
-      var name = elName.value.trim();
-      var mail = elMail.value.trim();
-      var tel = document.getElementById('f-tel').value.trim();
-      var topic = document.getElementById('f-topic').value;
-      var msg = document.getElementById('f-msg').value.trim();
+    var formStatus = document.getElementById('form-status');
+    var submitButton = form.querySelector('button[type="submit"]');
+    var submitLabel = submitButton.textContent;
+    var captcha = form.querySelector('altcha-widget');
+    var captchaVerifiedAt = 0;
+    var captchaFailed = false;
+    // Der Server verlangt eine Mindestzeit seit dem Abruf der Aufgabe; so lange wird vor dem Senden gewartet.
+    var MIN_WAIT_MS = 2500;
+    var FIELD_IDS = { name: 'f-name', mail: 'f-mail', tel: 'f-tel', topic: 'f-topic', msg: 'f-msg' };
+    var FIELD_LABELS = { name: 'Name', mail: 'E-Mail', tel: 'Telefon', topic: 'Thema', msg: 'Nachricht' };
 
-      if (!name || !mail) {
-        (name ? elMail : elName).focus();
-        return;
-      }
+    if (captcha) {
+      // Eigene Prüfung beim Absenden, damit ein nicht erreichbarer Spam-Schutz das Formular nicht blockiert.
+      form.noValidate = true;
+      captcha.addEventListener('statechange', function (event) {
+        var state = event.detail && event.detail.state;
+        if (state === 'verified') {
+          captchaVerifiedAt = Date.now();
+          captchaFailed = false;
+        } else if (state === 'error') {
+          // Das Widget fällt nach einem Fehler auf «unverified» zurück; der Fehler wird hier gemerkt.
+          captchaFailed = true;
+        }
+      });
+      document.addEventListener('DOMContentLoaded', function () {
+        var translations = window.$altcha && window.$altcha.i18n;
+        var german = translations && translations.get('de');
+        if (!german) return;
+        translations.set('de', Object.assign({}, german, {
+          error: 'Überprüfung fehlgeschlagen. Bitte versuche es später erneut.',
+          expired: 'Überprüfung abgelaufen. Bitte versuche es erneut.'
+        }));
+      });
+    }
+
+    function setStatus(message, type) {
+      formStatus.textContent = message;
+      formStatus.className = 'form-status' + (type ? ' is-' + type : '');
+    }
+
+    function setBusy(busy) {
+      submitButton.disabled = busy;
+      submitButton.textContent = busy ? 'Wird gesendet …' : submitLabel;
+    }
+
+    function captchaState() {
+      return captcha && typeof captcha.getState === 'function' ? captcha.getState() : null;
+    }
+
+    function readFields() {
+      return {
+        name: document.getElementById('f-name').value.trim(),
+        mail: document.getElementById('f-mail').value.trim(),
+        tel: document.getElementById('f-tel').value.trim(),
+        topic: document.getElementById('f-topic').value,
+        msg: document.getElementById('f-msg').value.trim()
+      };
+    }
+
+    function openMailDraft(fields) {
       var body =
         'Hallo Mona\n\n' +
         'Ich hätte gerne ein kostenloses Erstgespräch.\n\n' +
-        'Thema: ' + topic + '\n' +
-        'Name: ' + name + '\n' +
-        'E-Mail: ' + mail + '\n' +
-        (tel ? 'Telefon: ' + tel + '\n' : '') +
-        '\n' + (msg || '(keine weitere Nachricht)') +
-        '\n\nFreundliche Grüsse\n' + name;
+        'Thema: ' + fields.topic + '\n' +
+        'Name: ' + fields.name + '\n' +
+        'E-Mail: ' + fields.mail + '\n' +
+        (fields.tel ? 'Telefon: ' + fields.tel + '\n' : '') +
+        '\n' + (fields.msg || '(keine weitere Nachricht)') +
+        '\n\nFreundliche Grüsse\n' + fields.name;
 
       window.location.href =
         'mailto:mona@freie-schnauzen.ch' +
-        '?subject=' + encodeURIComponent('Anfrage kostenloses Erstgespräch – ' + topic) +
+        '?subject=' + encodeURIComponent('Anfrage kostenloses Erstgespräch – ' + fields.topic) +
         '&body=' + encodeURIComponent(body);
+    }
+
+    function fallBackToMail(fields) {
+      setStatus('Der direkte Versand hat nicht geklappt. Dein E-Mail-Programm öffnet sich mit der fertigen Anfrage – bitte sende sie dort ab.', 'info');
+      openMailDraft(fields);
+    }
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var invalidInput = Array.prototype.find.call(form.elements, function (input) {
+        return !(captcha && captcha.contains(input)) && input.willValidate && !input.checkValidity();
+      });
+      if (invalidInput) {
+        invalidInput.reportValidity();
+        return;
+      }
+      var fields = readFields();
+      if (!fields.name || !fields.mail) {
+        document.getElementById(fields.name ? 'f-mail' : 'f-name').focus();
+        return;
+      }
+
+      var state = captchaState();
+      if (state === null || (state !== 'verified' && captchaFailed)) {
+        // Spam-Schutz nicht verfügbar, zum Beispiel bei lokal geöffneter Datei oder ohne PHP.
+        fallBackToMail(fields);
+        return;
+      }
+      if (state !== 'verified') {
+        setStatus(state === 'verifying'
+          ? 'Die Überprüfung läuft noch. Bitte versuche es gleich noch einmal.'
+          : 'Bitte bestätige zuerst, dass du kein Roboter bist.', 'error');
+        var captchaBox = captcha.querySelector('input[type="checkbox"]');
+        if (captchaBox) captchaBox.focus();
+        return;
+      }
+
+      var payload = new FormData(form);
+      setStatus('', '');
+      setBusy(true);
+      window.setTimeout(function () {
+        fetch('kontakt.php', { method: 'POST', body: payload, headers: { Accept: 'application/json' } })
+          .then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (data) {
+              return { status: response.status, data: data };
+            });
+          })
+          .then(function (result) {
+            var data = result.data;
+            if (result.status === 200 && data.ok === true) {
+              form.reset();
+              captcha.reset();
+              setStatus('Danke, deine Anfrage ist gesendet. Ich melde mich so bald wie möglich bei dir.', 'success');
+            } else if (result.status === 422 && Array.isArray(data.fields) && data.fields.length) {
+              var names = data.fields.map(function (field) { return FIELD_LABELS[field] || field; });
+              setStatus('Bitte prüfe deine Angaben: ' + names.join(', ') + '.', 'error');
+              var firstInvalid = document.getElementById(FIELD_IDS[data.fields[0]]);
+              if (firstInvalid) firstInvalid.focus();
+            } else if (result.status === 400 && /^captcha/.test(data.error)) {
+              captcha.reset();
+              setStatus('Die Bestätigung ist abgelaufen oder ungültig. Bitte bestätige noch einmal, dass du kein Roboter bist.', 'error');
+            } else {
+              throw new Error('Antwort ' + result.status + (data.error ? ' (' + data.error + ')' : ''));
+            }
+          })
+          .catch(function (error) {
+            console.error('Die Anfrage konnte nicht direkt gesendet werden.', error);
+            fallBackToMail(fields);
+          })
+          .then(function () { setBusy(false); });
+      }, Math.max(0, MIN_WAIT_MS - (Date.now() - captchaVerifiedAt)));
     });
   }
+
+  // Erst jetzt springen: Die Karussells oben haben ihre endgültige Höhe.
+  openFaqTarget();
 })();

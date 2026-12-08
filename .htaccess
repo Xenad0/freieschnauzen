@@ -1,5 +1,20 @@
 RewriteEngine On
 
+# Interne Dateien nie ausliefern: Server-Code des Kontaktformulars, versteckte Dateien, Projektnotizen
+RewriteRule ^_private(?:/|$) - [F,L]
+RewriteRule (?:^|/)\.(?!well-known/) - [F,L]
+RewriteRule \.md$ - [F,L,NC]
+
+# Einheitliche Adresse https://www.freie-schnauzen.ch. Gilt nur für die eigentliche Domain,
+# damit der Vorschaulink von Hoststar weiter funktioniert.
+RewriteCond %{HTTP_HOST} ^(?:www\.)?freie-schnauzen\.ch$ [NC]
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+RewriteRule ^ https://www.freie-schnauzen.ch%{REQUEST_URI} [R=301,L]
+RewriteCond %{HTTP_HOST} ^freie-schnauzen\.ch$ [NC]
+RewriteRule ^ https://www.freie-schnauzen.ch%{REQUEST_URI} [R=301,L]
+
+# Alte Adressen der bisherigen Website
 RewriteRule ^hundetraining-ausbildung(?:/hundetraining-ausbildung)?(?:/index\.html|/)?$ /hundetraining/hundetraining-ausbildung/ [R=301,L,NE]
 RewriteRule ^verhaltenstraining(?:/index\.html|/)?$ /hundetraining/verhaltenstraining/ [R=301,L,NE]
 RewriteRule ^welpenbegleitung(?:/index\.html|/)?$ /hundetraining/welpenbegleitung/ [R=301,L,NE]
@@ -12,3 +27,25 @@ RewriteRule ^j/privacy(?:/index\.html|/)?$ /datenschutz.html [R=301,L,NE]
 RewriteRule ^(?:kostenlose-beratung|buchung)(?:/index\.html|/)?$ /#kontakt [R=301,L,NE]
 RewriteRule ^kontakt-preise(?:/index\.html|/)?$ /#angebot [R=301,L,NE]
 RewriteRule ^sitemap(?:/index\.html|/)?$ /sitemap.xml [R=301,L,NE]
+
+# Blog der bisherigen Website: Die Artikel stehen jetzt unter «Wissen für den Hundealltag»
+RewriteRule ^blog(?:/index\.html|/)?$ /#faq-tab-knowledge [R=301,L,NE]
+RewriteRule ^2026/03/03/mehr-als-gassi-gehen(?:/index\.html|/)?$ /#wissen-enrichment [R=301,L,NE]
+RewriteRule ^2026/02/20/der-hunde-spiegel(?:/index\.html|/)?$ /#wissen-hunde-spiegel [R=301,L,NE]
+RewriteRule ^2026/02/04/graue-schnauzen(?:/index\.html|/)?$ /#wissen-graue-schnauzen [R=301,L,NE]
+RewriteRule ^2023/08/18/freie-schnauzen(?:/index\.html|/)?$ /#wissen-hund-sein [R=301,L,NE]
+RewriteRule ^2023/08/05/einfach-mal-die-schnauze-halten(?:/index\.html|/)?$ /#wissen-schnauze-halten [R=301,L,NE]
+RewriteRule ^2023/03/15/trainingserfolg-durch-das-markersignal(?:/index\.html|/)?$ /#wissen-markersignal [R=301,L,NE]
+
+# Übersichtsordner ohne eigene Seite führen zur passenden Stelle der Startseite
+RewriteRule ^hundetraining/?$ /#angebot [R=301,L,NE]
+RewriteRule ^coaching/?$ /#coaching [R=301,L,NE]
+
+# Sicherheits-Header
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), geolocation=(), microphone=()"
+  Header always set Strict-Transport-Security "max-age=15552000" env=HTTPS
+</IfModule>
